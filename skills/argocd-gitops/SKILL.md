@@ -19,6 +19,8 @@ Use this skill when:
 - Managing multiple environments declaratively
 - Implementing progressive delivery strategies
 - Synchronizing cluster state with Git
+- Configuring ArgoCD Applications, ApplicationSets, or Projects
+- Troubleshooting ArgoCD sync issues
 
 ## Prerequisites
 
@@ -36,6 +38,9 @@ kubectl create namespace argocd
 # Install ArgoCD
 kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
 
+# Wait for pods to be ready
+kubectl wait --for=condition=Ready pods --all -n argocd --timeout=300s
+
 # Get admin password
 kubectl -n argocd get secret argocd-initial-admin-secret \
   -o jsonpath="{.data.password}" | base64 -d
@@ -44,7 +49,7 @@ kubectl -n argocd get secret argocd-initial-admin-secret \
 kubectl port-forward svc/argocd-server -n argocd 8080:443
 
 # Login with CLI
-argocd login localhost:8080
+argocd login localhost:8080 --username admin --password <password>
 ```
 
 ## Application Definition
@@ -60,18 +65,28 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/org/myapp-manifests.git
+    repoURL: https://github.com/myorg/myapp-manifests.git
     targetRevision: main
-    path: environments/production
+    path: overlays/production
   destination:
     server: https://kubernetes.default.svc
-    namespace: myapp
+    namespace: production
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
+      allowEmpty: false
     syncOptions:
       - CreateNamespace=true
+      - PrunePropagationPolicy=foreground
+      - PruneLast=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+  revisionHistoryLimit: 3
 ```
 
 ### Helm Application
@@ -128,38 +143,112 @@ spec:
     namespace: myapp
 ```
 
+### Helm Chart Repository Source
+
+```yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: myapp-helm-repo
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://charts.example.com
+    chart: myapp
+    targetRevision: 1.2.0
+    helm:
+      releaseName: myapp
+      valueFiles:
+        - values-production.yaml
+      values: |
+        replicaCount: 5
+        image:
+          tag: v2.0.0
+      parameters:
+        - name: service.type
+          value: LoadBalancer
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: production
+```
+
 ## Projects
 
 ```yaml
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
-  name: myproject
+  name: production
   namespace: argocd
 spec:
-  description: My Project
+  description: Production applications
   sourceRepos:
-    - https://github.com/org/*
+    - 'https://github.com/myorg/*'
+    - 'https://charts.example.com'
   destinations:
-    - namespace: myapp-*
+    - namespace: production
+      server: https://kubernetes.default.svc
+    - namespace: production-*
       server: https://kubernetes.default.svc
   clusterResourceWhitelist:
     - group: ''
       kind: Namespace
-  namespaceResourceWhitelist:
-    - group: '*'
-      kind: '*'
+  namespaceResourceBlacklist:
+    - group: ''
+      kind: ResourceQuota
+    - group: ''
+      kind: LimitRange
   roles:
     - name: developer
-      description: Developer role
+      description: Developer access
       policies:
-        - p, proj:myproject:developer, applications, get, myproject/*, allow
-        - p, proj:myproject:developer, applications, sync, myproject/*, allow
+        - p, proj:production:developer, applications, get, production/*, allow
+        - p, proj:production:developer, applications, sync, production/*, allow
       groups:
         - developers
 ```
 
-## Application Sets
+## ApplicationSets
+
+### List Generator
+
+```yaml
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: myapp-environments
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - cluster: dev
+            namespace: development
+            revision: develop
+          - cluster: staging
+            namespace: staging
+            revision: main
+          - cluster: prod
+            namespace: production
+            revision: main
+  template:
+    metadata:
+      name: 'myapp-{{cluster}}'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/myorg/myapp-manifests.git
+        targetRevision: '{{revision}}'
+        path: 'overlays/{{cluster}}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{namespace}}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+```
 
 ### Git Generator
 
@@ -192,36 +281,6 @@ spec:
         automated:
           prune: true
           selfHeal: true
-```
-
-### List Generator
-
-```yaml
-apiVersion: argoproj.io/v1alpha1
-kind: ApplicationSet
-metadata:
-  name: myapp-clusters
-  namespace: argocd
-spec:
-  generators:
-    - list:
-        elements:
-          - cluster: production
-            url: https://prod-cluster.example.com
-          - cluster: staging
-            url: https://staging-cluster.example.com
-  template:
-    metadata:
-      name: 'myapp-{{cluster}}'
-    spec:
-      project: default
-      source:
-        repoURL: https://github.com/org/myapp-manifests.git
-        targetRevision: main
-        path: 'environments/{{cluster}}'
-      destination:
-        server: '{{url}}'
-        namespace: myapp
 ```
 
 ### Matrix Generator
@@ -283,6 +342,8 @@ syncPolicy:
 
 ### Sync Waves
 
+Order resource deployment using annotations on Kubernetes manifests:
+
 ```yaml
 # In Kubernetes manifests
 apiVersion: v1
@@ -302,6 +363,8 @@ metadata:
 
 ### Sync Hooks
 
+Run Jobs at specific sync stages (e.g., database migrations):
+
 ```yaml
 apiVersion: batch/v1
 kind: Job
@@ -320,9 +383,85 @@ spec:
       restartPolicy: Never
 ```
 
+## Repository Configuration
+
+### Git Repository Secret
+
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: private-repo
+  namespace: argocd
+  labels:
+    argocd.argoproj.io/secret-type: repository
+stringData:
+  url: https://github.com/org/private-repo.git
+  username: git
+  password: ghp_xxxx
+---
+# SSH key variant
+apiVersion: v1
+kind: Secret
+metadata:
+  name: private-repo-ssh
+  namespace: argocd
+  labels:
+    argocd.argoproj.io/secret-type: repository
+stringData:
+  url: git@github.com:org/private-repo.git
+  sshPrivateKey: |
+    -----BEGIN OPENSSH PRIVATE KEY-----
+    ...
+    -----END OPENSSH PRIVATE KEY-----
+```
+
+### Cluster Secret (multi-cluster)
+
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: prod-cluster
+  labels:
+    argocd.argoproj.io/secret-type: cluster
+stringData:
+  name: prod
+  server: https://prod-cluster.example.com
+  config: |
+    {
+      "bearerToken": "...",
+      "tlsClientConfig": {
+        "insecure": false,
+        "caData": "..."
+      }
+    }
+```
+
+## Notifications
+
+```yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-notifications-cm
+  namespace: argocd
+data:
+  service.slack: |
+    token: $slack-token
+  template.app-deployed: |
+    message: Application {{.app.metadata.name}} is now {{.app.status.sync.status}}.
+  trigger.on-deployed: |
+    - when: app.status.operationState.phase in ['Succeeded']
+      send: [app-deployed]
+```
+
 ## CLI Commands
 
 ```bash
+# Login
+argocd login argocd.example.com
+
 # List applications
 argocd app list
 
@@ -351,53 +490,21 @@ argocd app logs myapp
 argocd app get myapp --hard-refresh
 ```
 
-## Repository Configuration
+## App of Apps Pattern
+
+Use a root Application to bootstrap other Applications from a directory:
 
 ```yaml
-apiVersion: v1
-kind: Secret
+# Root application
+apiVersion: argoproj.io/v1alpha1
+kind: Application
 metadata:
-  name: private-repo
-  namespace: argocd
-  labels:
-    argocd.argoproj.io/secret-type: repository
-stringData:
-  url: https://github.com/org/private-repo.git
-  username: git
-  password: ghp_xxxx
----
-# SSH key
-apiVersion: v1
-kind: Secret
-metadata:
-  name: private-repo-ssh
-  namespace: argocd
-  labels:
-    argocd.argoproj.io/secret-type: repository
-stringData:
-  url: git@github.com:org/private-repo.git
-  sshPrivateKey: |
-    -----BEGIN OPENSSH PRIVATE KEY-----
-    ...
-    -----END OPENSSH PRIVATE KEY-----
-```
-
-## Notifications
-
-```yaml
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: argocd-notifications-cm
-  namespace: argocd
-data:
-  service.slack: |
-    token: $slack-token
-  template.app-deployed: |
-    message: Application {{.app.metadata.name}} is now {{.app.status.sync.status}}.
-  trigger.on-deployed: |
-    - when: app.status.operationState.phase in ['Succeeded']
-      send: [app-deployed]
+  name: root
+spec:
+  source:
+    path: apps/  # Contains child Application manifests
+  destination:
+    namespace: argocd
 ```
 
 ## Common Issues
@@ -431,15 +538,15 @@ spec:
 
 - Use ApplicationSets for multi-environment deployments
 - Implement sync waves for ordered deployments
-- Use projects to isolate applications
-- Configure notifications for deployment events
-- Implement proper RBAC with projects
+- Use projects to isolate applications by team or environment
+- Configure notifications for deployment events and failures
+- Implement proper RBAC with project roles
 - Use health checks for deployment verification
 - Enable auto-pruning to remove deleted resources
 - Keep manifests in dedicated repositories
+- Protect Git main branches with required reviews
+- Monitor reconciliation metrics and set up alerts
 
 ## Related Skills
 
-- [kubernetes-ops](../kubernetes-ops/) - K8s fundamentals
-- [helm-charts](../helm-charts/) - Helm deployments
-- [kustomize](../kustomize/) - Kustomize overlays
+- [kubernetes-specialist](../kubernetes-specialist/) - K8s fundamentals
