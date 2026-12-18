@@ -4,7 +4,7 @@ description: Use when deploying or managing Kubernetes workloads. Invoke to crea
 license: MIT
 metadata:
   domain: infrastructure
-  triggers: Kubernetes, K8s, kubectl, Helm, container orchestration, pod deployment, RBAC, NetworkPolicy, Ingress, StatefulSet, Operator, CRD, CustomResourceDefinition, ArgoCD, Flux, GitOps, Istio, Linkerd, service mesh, multi-cluster, VPA, spot instances
+  triggers: Kubernetes, K8s, kubectl, Helm, container orchestration, pod deployment, RBAC, NetworkPolicy, Ingress, StatefulSet, Operator, CRD, CustomResourceDefinition, ArgoCD, GitOps, Istio, Linkerd, service mesh, multi-cluster, VPA, spot instances
   role: specialist
   scope: infrastructure
   output-format: manifests
@@ -48,7 +48,7 @@ Load detailed guidance based on context:
 | Troubleshooting | `references/troubleshooting.md` | kubectl debug, logs, events, common issues |
 | Custom Operators | `references/custom-operators.md` | CRD, Operator SDK, controller-runtime, reconciliation |
 | Service Mesh | `references/service-mesh.md` | Istio, Linkerd, traffic management, mTLS, canary |
-| GitOps | `references/gitops.md` | ArgoCD, Flux, progressive delivery, sealed secrets |
+| GitOps | `references/gitops.md` | ArgoCD, progressive delivery, sealed secrets |
 
 ## Constraints
 
