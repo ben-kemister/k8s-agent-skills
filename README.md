@@ -5,11 +5,12 @@ My personalized repository of AI (OpenCode) agent skills.
 
 ## Skills
 
-* [argocd-gitops](skills/argocd-gitops)
-* [kubernetes-specialist](skills/kubernetes-specialist)
+* [argocd-gitops](skills/argocd-gitops) - ArgoCD GitOps deployments
+* [kubernetes-specialist](skills/kubernetes-specialist) - Kubernetes fundamentals
+* [kustomize](skills/kustomize) - Customize Kubernetes resource manifests without templating using Kustomize
 
 
-## Installing a Skill
+## Installing selected Skills
 
 ```shell
 npx skills add https://github.com/ben-kemister/my-agent-skills.git --skill argocd-gitops --agent opencode
@@ -40,3 +41,4 @@ skills rm --global argocd-gitops
 Some of the skills were originally sourced from other repositories and have since been customized to suit my needs.
 
 * [kubernetes-specialist](https://github.com/Jeffallan/claude-skills)
+* [kustomize](https://github.com/bagelhole/devops-security-agent-skills)
