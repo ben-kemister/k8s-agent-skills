@@ -305,25 +305,6 @@ spec:
             name: external-secrets-sa
 ```
 
-## Sealed Secrets (GitOps)
-
-```yaml
-apiVersion: bitnami.com/v1alpha1
-kind: SealedSecret
-metadata:
-  name: app-secrets
-  namespace: production
-spec:
-  encryptedData:
-    db-password: <sealed-ciphertext>
-    api-key: <sealed-ciphertext>
-  template:
-    metadata:
-      name: app-secrets
-      namespace: production
-    type: Opaque
-```
-
 ## Environment Variable Best Practices
 
 ### Structured Environment Variables
@@ -441,6 +422,5 @@ spec:
 5. **External Secrets**: Use External Secrets Operator for cloud secret managers
 6. **No Hardcoding**: Never hardcode secrets in container images
 7. **Encryption**: Enable encryption at rest for Secrets in etcd
-8. **GitOps**: Use Sealed Secrets for safe GitOps workflows
-9. **Rotation**: Implement secret rotation strategies
-10. **Validation**: Validate configuration before deployment
+8. **Rotation**: Implement secret rotation strategies
+9. **Validation**: Validate configuration before deployment

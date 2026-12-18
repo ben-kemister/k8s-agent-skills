@@ -11,6 +11,15 @@ metadata:
 
 Implement declarative continuous delivery for Kubernetes with ArgoCD.
 
+## GitOps Principles
+
+ArgoCD implements the four principles of GitOps:
+
+1. **Declarative** — the entire system is described declaratively
+2. **Versioned and immutable** — desired state is stored in Git
+3. **Pulled automatically** — ArgoCD pulls state from Git and reconciles it with the cluster, rather than receiving deployments pushed by CI
+4. **Continuously reconciled** — ArgoCD ensures actual cluster state matches desired state, correcting any drift
+
 ## When to Use This Skill
 
 Use this skill when:
@@ -40,16 +49,6 @@ kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/st
 
 # Wait for pods to be ready
 kubectl wait --for=condition=Ready pods --all -n argocd --timeout=300s
-
-# Get admin password
-kubectl -n argocd get secret argocd-initial-admin-secret \
-  -o jsonpath="{.data.password}" | base64 -d
-
-# Port forward to access UI
-kubectl port-forward svc/argocd-server -n argocd 8080:443
-
-# Login with CLI
-argocd login localhost:8080 --username admin --password <password>
 ```
 
 ## Application Definition
@@ -591,4 +590,5 @@ spec:
 
 ## Related Skills
 
-- [kubernetes-specialist](../kubernetes-specialist/) - K8s fundamentals
+- [kubernetes-specialist](../kubernetes-specialist/) - Kubernetes fundamentals
+- [kustomize](../kustomize/) - Customize Kubernetes resource manifests without templating using Kustomize.

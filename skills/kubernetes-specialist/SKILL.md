@@ -1,16 +1,15 @@
 ---
 name: kubernetes-specialist
-description: Use when deploying or managing Kubernetes workloads. Invoke to create deployment manifests, configure pod security policies, set up service accounts, define network isolation rules, debug pod crashes, analyze resource limits, inspect container logs, or right-size workloads. Use for Helm charts, RBAC policies, NetworkPolicies, storage configuration, performance optimization, GitOps pipelines, and multi-cluster management.
+description: Use when deploying or managing Kubernetes workloads. Invoke to create deployment manifests, configure pod security policies, set up service accounts, define network isolation rules, debug pod crashes, analyze resource limits, inspect container logs, or right-size workloads. Use for Helm charts, RBAC policies, NetworkPolicies, storage configuration, performance optimization, and multi-cluster management.
 license: MIT
 metadata:
   domain: infrastructure
-  triggers: Kubernetes, K8s, kubectl, Helm, container orchestration, pod deployment, RBAC, NetworkPolicy, Ingress, StatefulSet, Operator, CRD, CustomResourceDefinition, GitOps, Istio, Linkerd, service mesh, multi-cluster, VPA, spot instances
+  triggers: Kubernetes, K8s, kubectl, Helm, container orchestration, pod deployment, RBAC, NetworkPolicy, Ingress, StatefulSet, Operator, CRD, CustomResourceDefinition, Istio, Linkerd, service mesh, multi-cluster, VPA, spot instances
   role: specialist
   scope: infrastructure
   output-format: manifests
   upstream-docs: https://kubernetes.io/docs/home/
   baseline: "Kubernetes 1.35"
-  related-skills: devops-engineer, cloud-architect, sre-engineer, security-reviewer, chaos-engineer
 ---
 
 # Kubernetes Specialist
@@ -48,7 +47,6 @@ Load detailed guidance based on context:
 | Troubleshooting | `references/troubleshooting.md` | kubectl debug, logs, events, common issues |
 | Custom Operators | `references/custom-operators.md` | CRD, Operator SDK, controller-runtime, reconciliation |
 | Service Mesh | `references/service-mesh.md` | Istio, Linkerd, traffic management, mTLS, canary |
-| GitOps | `references/gitops.md` | GitOps principles, sealed secrets, SOPS, repository strategies |
 
 ## Constraints
 

@@ -18,6 +18,7 @@ Use this skill when:
 - Creating configuration variants from bases
 - Customizing third-party manifests
 - Preferring declarative over templating approach
+- Organizing manifests across Git repositories (mono-repo vs multi-repo layouts)
 
 ## Prerequisites
 
@@ -46,6 +47,8 @@ myapp/
         ├── replica-patch.yaml
         └── resource-patch.yaml
 ```
+
+For deciding how these directories map to Git — mono-repo vs multi-repo layouts across teams and clusters — see `references/repository-strategies.md`.
 
 ## Base Configuration
 
