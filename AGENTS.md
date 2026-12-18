@@ -50,3 +50,6 @@ Do not bloat SKILL.md with content that belongs in `references/`.
 - Use imperative mood for actionable rules.
 - Prefer tables over paragraphs when presenting reference data.
 - Keep examples concrete and drawn from real use cases, not toy examples.
+
+### Sanitizing Sensitive URLs
+- Replace all references to internal hostnames, domains, or URLs (e.g. `*.duckdns.org`, Gogs/self-hosted URLs) with generic placeholder domains like `example.com` before sharing code publicly.

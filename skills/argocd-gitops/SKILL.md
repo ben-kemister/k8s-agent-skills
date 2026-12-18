@@ -143,6 +143,48 @@ spec:
     namespace: myapp
 ```
 
+### Helm Values from a Separate Repository
+
+Use multiple `sources` with `ref` to pull helm values files stored in a different Git repository than the chart itself.
+
+```yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: agentgateway
+  namespace: argocd
+spec:
+  project: llm
+  destination:
+    namespace: agentgateway-system
+    server: 'https://kubernetes.default.svc'
+
+  sources:
+    # The helm chart source (e.g. from a Helm repository or OCI registry)
+    - chart: agentgateway
+      repoURL: cr.agentgateway.dev/charts
+      targetRevision: v1.7.0
+      helm:
+        skipCrds: false
+        valueFiles:
+          - $values/agentgateway/agentgateway-helm-values.yaml
+
+    # The separate Git repo containing the values files, referenced by `ref: values`
+    - repoURL: 'https://gogs.example.com/kubernetes/cluster-apps.git'
+      targetRevision: main
+      ref: values
+  syncPolicy:
+    automated:
+      prune: true
+    syncOptions:
+      - CreateNamespace=true
+```
+
+**Key points:**
+- The `ref` field on a source acts as an alias. The first source lists `$values/<path>` in `valueFiles`, where `<path>` matches the relative path inside the repo referenced by `ref: values`.
+- Multiple `ref: values` sources can be combined, each contributing files to its own namespace under `$values/<ref>/`.
+- This pattern is useful when Helm values live in a shared configuration repository separate from charts or manifests.
+
 ### Helm Chart Repository Source
 
 ```yaml

@@ -3,6 +3,11 @@ My Agent Skills
 
 My personalized repository of AI (OpenCode) agent skills.
 
+## Skills
+
+* [argocd-gitops](skills/argocd-gitops)
+* [kubernetes-specialist](skills/kubernetes-specialist)
+
 
 ## Installing a Skill
 
