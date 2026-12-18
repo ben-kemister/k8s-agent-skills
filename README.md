@@ -1,7 +1,7 @@
-My Agent Skills
+K8s Agent Skills
 ---
 
-My personalized repository of AI (OpenCode) agent skills.
+My personalized repository of Kubernetes AI (OpenCode) agent skills.
 
 ## Skills
 
@@ -13,7 +13,7 @@ My personalized repository of AI (OpenCode) agent skills.
 ## Installing selected Skills
 
 ```shell
-npx skills add https://github.com/ben-kemister/my-agent-skills.git --skill argocd-gitops --agent opencode
+npx skills add https://github.com/ben-kemister/k8s-agent-skills.git --skill argocd-gitops --agent opencode
 ```
 
 > Use the `--global` flag to install the skill globally (i.e. available across the entire system)
@@ -21,7 +21,7 @@ npx skills add https://github.com/ben-kemister/my-agent-skills.git --skill argoc
 ### Install **ALL** Skills in the repository
 
 ```shell
-npx skills add https://github.com/ben-kemister/my-agent-skills.git --global --agent opencode
+npx skills add https://github.com/ben-kemister/k8s-agent-skills.git --global --agent opencode
 ```
 
 
