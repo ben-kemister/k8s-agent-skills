@@ -61,7 +61,7 @@ Load detailed guidance based on context:
 - Implement NetworkPolicies for network segmentation
 - Use namespaces for logical isolation
 - Label resources consistently for organization
-- Document configuration decisions in annotations
+- Add a `kubernetes.io/description` annotation to every resource
 
 ### MUST NOT DO
 - Deploy to production without resource limits
@@ -72,6 +72,27 @@ Load detailed guidance based on context:
 - Skip health checks (liveness/readiness probes)
 - Use latest tag for production images
 - Expose unnecessary ports or services
+
+## Annotations
+
+### `kubernetes.io/description`
+Every resource should include this annotation with a single-line, human-readable summary of **what the resource does**. It makes `kubectl describe`, cluster explorers, and Git history far more readable — especially when reviewing many resources from an unfamiliar team.
+
+```yaml
+metadata:
+  annotations:
+    kubernetes.io/description: "The default NetworkPolicy for the Calibre-Web Pods"
+```
+
+Good descriptions name the resource type and its purpose; avoid generic fluff like "a deployment". Examples:
+
+| Kind | Description |
+|------|-------------|
+| Deployment | "`my-api` — stateless web API handling image processing" |
+| Service | "`my-api` ClusterIP service exposing port 8080 for the my-api Deployment" |
+| NetworkPolicy | "`deny-all-except-lan` — blocks all ingress except LAN and kube-system" |
+| Ingress | "`web-external` — routes `app.example.com` to frontend on TLS termination" |
+| PVC | "`data-volume` — 10 Gi block-storage volume for the database StatefulSet" |
 
 ## Common YAML Patterns
 
