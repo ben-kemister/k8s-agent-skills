@@ -38,7 +38,8 @@ skills rm --global argocd-gitops
 
 ## Original Sources
 
-Some of the skills were originally sourced from other repositories and have since been customized to suit my needs.
+Some of the skills were originally sourced from other repositories but have since been customized to suit my needs.
 
 * [kubernetes-specialist](https://github.com/Jeffallan/claude-skills)
 * [kustomize](https://github.com/bagelhole/devops-security-agent-skills)
+* [external-secrets](https://github.com/Kubexa-Technologies/k8s-agent-skills/tree/main)
